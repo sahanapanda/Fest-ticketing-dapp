@@ -23,7 +23,12 @@ export async function connect() {
   }
   const signer = await new BrowserProvider(eth, undefined, { cacheTimeout: -1 }).getSigner();
   const contract = new Contract(deployment.address, deployment.abi, signer);
-  return { signer, contract, account: await signer.getAddress() };
+  const account = await signer.getAddress();
+  const network = await signer.provider.getNetwork();
+  if (network.chainId !== BigInt(deployment.chainId ?? 31337)) {
+    throw new Error(`Wrong network: connected to chain ${network.chainId}, expected ${deployment.chainId ?? 31337}.`);
+  }
+  return { signer, contract, account };
 }
 
 export async function loadTickets({ contract, account }) {
