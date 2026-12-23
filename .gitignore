@@ -1,0 +1,27 @@
+# Dependencies
+**/node_modules/
+
+# Build output and generated Hardhat files
+**/dist/
+artifacts/
+cache/
+coverage/
+
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and temporary runtime files
+*.log
+*.err
+.runtime*/
+tmp/
+temp/
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+.vscode/
