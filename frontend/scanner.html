@@ -1,11 +1,37 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Gate check</title><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet" /></head>
-<body><header><b>Fest Pass</b><span>Gate</span></header><main class="gate">
-  <h1>Gate check</h1>
-  <button id="start">Connect gate wallet and start camera</button>
-  <video id="video" muted playsinline></video>
-  <p id="result" role="status"></p>
-  <button id="next" hidden>Scan next ticket</button>
-</main><script type="module" src="/src/scanner.js"></script></body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0c12" />
+  <title>Gate scanner · FestPass</title>
+</head>
+<body class="gate-page">
+  <header class="gate-header">
+    <a class="brand" href="/"><span class="brand-mark">F</span><span>festpass<span class="brand-dot">.</span></span></a>
+    <a class="gate-back" href="/">← Back to FestPass</a>
+  </header>
+  <main class="gate-main">
+    <div class="gate-intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span>GATE OPERATIONS · AUTHORIZED WALLET</div>
+      <h1>One scan.<br /><span>One entry.</span></h1>
+      <p>Connect the contract deployer wallet to verify a fresh ticket code and record entry on-chain.</p>
+    </div>
+    <div class="gate-layout">
+      <section class="gate-camera" aria-label="Ticket QR scanner">
+        <button class="button button-primary" id="start">Connect gate wallet and start camera <span>↗</span></button>
+        <video id="video" muted playsinline></video>
+        <p id="result" role="status" aria-live="polite"></p>
+        <button class="button button-secondary" id="next" hidden>Scan next ticket</button>
+      </section>
+      <aside class="gate-steps">
+        <article class="gate-step"><span>01 / CONNECT</span><h3>Use the gate wallet</h3><p>Only the contract owner can mark a ticket used. Confirm the deployer account in MetaMask.</p></article>
+        <article class="gate-step"><span>02 / VERIFY</span><h3>Check the live code</h3><p>The scanner checks the signature, expiry, current owner and on-chain ticket status.</p></article>
+        <article class="gate-step"><span>03 / ADMIT</span><h3>Confirm entry on-chain</h3><p>Approve the transaction in MetaMask. A ticket can be admitted once; later scans are rejected.</p></article>
+        <p class="gate-caution">Camera access requires HTTPS or localhost. Keep the gate wallet on Hardhat Local, chain 31337.</p>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="/src/scanner.js"></script>
+</body>
 </html>

@@ -33,13 +33,29 @@ export async function connect() {
 
 export async function loadTickets({ contract, account }) {
   const price = await contract.MINT_PRICE();
+  const priceCap = await contract.PRICE_CAP();
   const count = await contract.balanceOf(account);
   const tickets = [];
   for (let i = 0n; i < count; i++) {
     const id = (await contract.tokenOfOwnerByIndex(account, i)).toString();
     tickets.push({ id, used: await contract.used(id), ask: await contract.listing(id) });
   }
-  return { price, tickets };
+  return { price, priceCap, tickets };
+}
+
+// The contract stores listings by token ID rather than exposing a marketplace
+// index. Enumerate its real on-chain supply so buyers can discover live asks.
+export async function loadListings({ contract }) {
+  const total = await contract.totalSupply();
+  const listings = [];
+  for (let i = 0n; i < total; i++) {
+    const tokenId = (await contract.tokenByIndex(i)).toString();
+    const [price, used] = await Promise.all([contract.listing(tokenId), contract.used(tokenId)]);
+    if (price === 0n || used) continue;
+    const seller = await contract.ownerOf(tokenId);
+    listings.push({ id: tokenId, seller, price });
+  }
+  return listings;
 }
 
 export async function listTicket({ contract }, id, price) {
