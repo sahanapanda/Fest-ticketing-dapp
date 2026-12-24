@@ -33,33 +33,39 @@ No API keys or `.env` file are required for local development.
 
 From the repository root:
 
-npm install cd frontend npm install cd ..
+```bash
+npm install
+cd frontend
+npm install
+cd ..
+```
 
 ## Run locally
 
 Use three terminals, all opened in the repository directory.
 
-
-
 **Terminal 1: start the local blockchain**
 
+```bash
 npx hardhat node
+```
 
 Keep this terminal running. Hardhat prints local development accounts and their test keys. They are only for this disposable local chain; never use them on a real network.
 
-
-
 **Terminal 2: deploy the ticket contract**
 
+```bash
 npx hardhat run scripts/deploy.js --network localhost
+```
 
 This writes the deployed address, chain ID, deployment block, and ABI into `frontend/src/contracts.json`. The frontend imports this file directly. The checked-in file contains local deployment metadata only, not a credential. Re-run deployment whenever you restart the local chain, then refresh the buyer and scanner pages.
 
-
-
 **Terminal 3: start the web app**
 
-cd frontend npm run dev
+```bash
+cd frontend
+npm run dev
+```
 
 Open the FestPass website at `http://127.0.0.1:5173/`. Its sections are available from the navigation (`#tickets`, `#resale`, `#my-tickets`, and `#how-it-works`). Open the gate scanner at `http://127.0.0.1:5173/scanner.html`.
 
@@ -78,7 +84,12 @@ Import one of the accounts printed by the local `npx hardhat node` process into 
 
 From the repository root:
 
-npm test npm run compile cd frontend npm run build
+```bash
+npm test
+npm run compile
+cd frontend
+npm run build
+```
 
 ## Demo flow
 
@@ -102,9 +113,3 @@ The scanner needs camera permission. For a physical camera demo, display the buy
 - Ticket NFTs do not have an event-date expiry. The 30-second expiry applies only to entry QR codes.
 
 See [`docs/abstract.md`](https://github.com/sahanapanda/Fest-ticketing-dapp/blob/main/docs/abstract.md) for the project summary and [`docs/demo-script.md`](https://github.com/sahanapanda/Fest-ticketing-dapp/blob/main/docs/demo-script.md) for the presentation outline.
-
-
-
-
-
-if they follow this completely will it work?
