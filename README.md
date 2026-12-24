@@ -1,393 +1,110 @@
-# FestPass – Decentralized Fest Ticketing & Anti-Scalping dApp
+# Fest Ticketing & Anti-Scalping dApp
 
-**FestPass** is a blockchain-based event ticketing application that uses NFTs, smart contracts and QR-based verification to make ticket purchasing, resale and event entry more transparent and reliable.
+A hackathon prototype for issuing fest passes as NFTs, limiting resale prices, and checking entry with short-lived signed QR codes. This repository is configured for **local Hardhat development**. The deployment script refuses nonlocal networks.
 
-Built as a prototype for the IIT Hyderabad Blockchain Hackathon, FestPass aims to address common ticketing challenges such as ticket scalping, fraudulent tickets and duplicate entry attempts.
+## Features
 
-> **Network:** Local Hardhat development network  
-> **Project Type:** Decentralized Application (dApp)
+- ERC-721 tickets minted for a fixed price.
+- Direct token transfers are blocked; resale must use the contract marketplace functions.
+- Resale asks are capped by the contract, and the seller receives the exact listed amount on a successful purchase.
+- MetaMask wallet connection and ticket ownership display.
+- A browsable resale view built from live on-chain listings and current token owners.
+- Signed entry QR codes that expire after 30 seconds.
+- Gate scanner checks the QR signature, expiry, current ticket owner, and used status.
+- Only the contract owner (the local deployer account) can mark a ticket used. The contract prevents a ticket from being admitted twice.
 
----
+## Technology
 
-## 1. Features
+- Solidity 0.8.27 and OpenZeppelin Contracts
+- Hardhat 2 and ethers.js
+- React 18 and Vite
+- MetaMask, ZXing QR scanning, and `qrcode.react`
 
-- **NFT-Based Ticketing:** Event tickets are minted as ERC-721 NFTs on the blockchain.
-- **Fixed Ticket Price:** Tickets are minted at a predefined price through the smart contract.
-- **Anti-Scalping Mechanism:** Direct token transfers are blocked, and resale must take place through the contract marketplace functions.
-- **Resale Price Cap:** Smart contracts enforce a maximum resale price.
-- **Peer-to-Peer Marketplace:** Users can browse available resale listings and purchase tickets.
-- **Wallet Integration:** MetaMask connection and on-chain ticket ownership display.
-- **Time-Limited QR Codes:** Signed entry QR codes expire after 30 seconds.
-- **Gate Verification:** The scanner checks QR signatures, expiry, current ticket ownership and used status.
-- **Duplicate Entry Prevention:** Once a ticket is successfully admitted, the contract prevents it from being used again.
+## Requirements
 
----
-
-## 2. Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Solidity 0.8.27 | Smart contract development |
-| Hardhat 2 | Blockchain development and testing |
-| OpenZeppelin | ERC-721 NFT implementation |
-| React 18 | Frontend development |
-| Vite | Frontend development server and build |
-| Ethers.js | Blockchain interaction |
-| MetaMask | Wallet connection |
-| ZXing | QR code scanning |
-| qrcode.react | QR code generation |
-
----
-
-## 3. Project Structure
-
-```text
-FestPass/
-│
-├── contracts/
-│   └── TicketNFT.sol
-│
-├── scripts/
-│   └── deploy.js
-│
-├── test/
-│   └── TicketNFT.js
-│
-├── frontend/
-│   ├── index.html
-│   ├── scanner.html
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   ├── ticket.js
-│   │   └── contracts.json
-│   └── package.json
-│
-├── docs/
-│   ├── abstract.md
-│   └── demo-script.md
-│
-├── hardhat.config.js
-├── package.json
-└── README.md
-```
-
----
-
-## 4. Requirements
-
-Before running the project, install:
-
-- Node.js 22 or newer (Node.js LTS recommended).
-- npm (included with Node.js).
-- Visual Studio Code or another code editor.
-- MetaMask browser extension for the interactive demonstration.
-- A camera-enabled device or browser for gate scanning.
+- Node.js 22 or newer (Node.js LTS recommended)
+- npm
+- MetaMask for the interactive browser demo
+- Camera access for the gate scanner
 
 No API keys or `.env` file are required for local development.
 
----
+## Install
 
-## 5. Installation and Setup
+From the repository root:
 
-### Step 1: Download the project
+npm install cd frontend npm install cd ..
 
-Clone the repository:
+## Run locally
 
-```bash
-git clone https://github.com/sahanapanda/Fest-ticketing-dapp.git
-```
+Use three terminals, all opened in the repository directory.
 
-Navigate into the project folder:
 
-```bash
-cd Fest-ticketing-dapp
-```
 
-Alternatively, download the repository as a ZIP file from GitHub, extract it and open the extracted folder in VS Code.
+**Terminal 1: start the local blockchain**
 
-### Step 2: Install root dependencies
-
-From the project root, run:
-
-```bash
-npm install
-```
-
-### Step 3: Install frontend dependencies
-
-Navigate into the frontend folder:
-
-```bash
-cd frontend
-```
-
-Install its dependencies:
-
-```bash
-npm install
-```
-
-Return to the project root:
-
-```bash
-cd ..
-```
-
----
-
-## 6. Running the Application Locally
-
-The application requires three terminal sessions.
-
-### Terminal 1: Start the local blockchain
-
-From the project root, run:
-
-```bash
 npx hardhat node
-```
 
-This starts a local Hardhat blockchain at:
+Keep this terminal running. Hardhat prints local development accounts and their test keys. They are only for this disposable local chain; never use them on a real network.
 
-```text
-http://127.0.0.1:8545
-```
 
-Keep this terminal running.
 
-Hardhat provides local development accounts with test ETH for demonstration purposes.
+**Terminal 2: deploy the ticket contract**
 
-**Important:** These accounts and their private keys are only for the disposable local development network. Never use them on a real network or with real funds.
-
-### Terminal 2: Deploy the smart contract
-
-Open a second terminal in the project root and run:
-
-```bash
 npx hardhat run scripts/deploy.js --network localhost
-```
 
-This deploys the ticket smart contract to the local blockchain.
+This writes the deployed address, chain ID, deployment block, and ABI into `frontend/src/contracts.json`. The frontend imports this file directly. The checked-in file contains local deployment metadata only, not a credential. Re-run deployment whenever you restart the local chain, then refresh the buyer and scanner pages.
 
-The deployment script automatically updates:
 
-```text
-frontend/src/contracts.json
-```
 
-This file stores the deployed contract address, chain ID, deployment block and ABI required by the frontend.
+**Terminal 3: start the web app**
 
-Wait for the deployment to complete before starting the frontend.
+cd frontend npm run dev
 
-**Important:** Whenever the local Hardhat blockchain is restarted, deploy the contract again because the previous local blockchain state is not retained.
+Open the FestPass website at `http://127.0.0.1:5173/`. Its sections are available from the navigation (`#tickets`, `#resale`, `#my-tickets`, and `#how-it-works`). Open the gate scanner at `http://127.0.0.1:5173/scanner.html`.
 
-### Terminal 3: Start the frontend
+### MetaMask setup
 
-Open a third terminal.
+Add a custom network with:
 
-Navigate to the frontend folder:
+- Network name: Hardhat Local
+- RPC URL: `http://127.0.0.1:8545`
+- Chain ID: `31337`
+- Currency: `ETH`
 
-```bash
-cd frontend
-```
+Import one of the accounts printed by the local `npx hardhat node` process into MetaMask for ticket purchases. Use the deployer account (account 0 in a fresh Hardhat node) in the gate scanner, because only that account can admit tickets. The account keys printed by Hardhat are public test keys and must never hold real funds.
 
-Start the development server:
+## Tests and build
 
-```bash
-npm run dev
-```
+From the repository root:
 
-Open the application in your browser:
+npm test npm run compile cd frontend npm run build
 
-**FestPass Website:**
+## Demo flow
 
-http://127.0.0.1:5173/
+1. Connect MetaMask on the buyer page using a local Hardhat account and buy a ticket.
+2. Confirm that the new ticket appears under **My tickets**.
+3. Select **Generate entry code**. The wallet signs a message and the page displays a QR code with a 30-second expiry.
+4. Open the scanner on a camera-enabled device or browser profile, connect the deployer account, and scan the QR shown on the buyer screen.
+5. Confirm the gate transaction. Return to the website and select **Refresh on-chain data**; the pass should show as used.
+6. Scan the same QR again. It should be rejected because the contract has already marked the ticket used.
+7. For expiry, show a fresh QR and wait more than 30 seconds before scanning. For invalid-code handling, scan a QR that was not generated by this app.
 
-**Gate Scanner:**
+The scanner needs camera permission. For a physical camera demo, display the buyer QR on a different screen from the one running the scanner.
 
-http://127.0.0.1:5173/scanner.html
+## Security and prototype limits
 
-The website provides navigation to:
+- A screenshot can be copied and presented during the QR's 30-second validity window. The QR is not bound to a device and screenshot sharing cannot be fully prevented.
+- The on-chain used flag prevents a second successful admission, including attempts from multiple scanners.
+- Each admission requires a transaction from the gate wallet, so confirmation time and transaction fees affect queue speed.
+- The price cap applies to on-chain minting and resale. It cannot prevent off-chain cash deals or shared wallet access.
+- The website discovers listed tokens by enumerating the contract's current supply and reading each listing and owner. This is suitable for a small hackathon demo; a large collection would need an indexed marketplace service.
+- Ticket NFTs do not have an event-date expiry. The 30-second expiry applies only to entry QR codes.
 
-- Home
-- Buy Tickets
-- Buy from a Friend
-- My Tickets
-- How It Works
-- Gate Scanner
+See [`docs/abstract.md`](https://github.com/sahanapanda/Fest-ticketing-dapp/blob/main/docs/abstract.md) for the project summary and [`docs/demo-script.md`](https://github.com/sahanapanda/Fest-ticketing-dapp/blob/main/docs/demo-script.md) for the presentation outline.
 
----
 
-## 7. Windows PowerShell Instructions
 
-If PowerShell blocks the `npm` or `npx` commands because script execution is disabled, use the Windows command alternatives:
 
-| Normal command | Windows PowerShell |
-|---|---|
-| `npm install` | `npm.cmd install` |
-| `npm run dev` | `npm.cmd run dev` |
-| `npx hardhat node` | `npx.cmd hardhat node` |
-| `npx hardhat run scripts/deploy.js --network localhost` | `npx.cmd hardhat run scripts/deploy.js --network localhost` |
 
-These alternatives avoid needing to change the Windows execution policy.
-
----
-
-## 8. MetaMask Configuration
-
-To interact with FestPass, configure MetaMask to connect to the local Hardhat blockchain.
-
-Add a custom network using the following details:
-
-| Setting | Value |
-|---|---|
-| Network Name | Hardhat Local |
-| RPC URL | `http://127.0.0.1:8545` |
-| Chain ID | `31337` |
-| Currency Symbol | ETH |
-
-### Account Configuration
-
-The local Hardhat node provides test accounts.
-
-- **Buyer Account:** Use a local Hardhat account to purchase and own tickets.
-- **Gate Account:** Use the deployer account (Account 0 in a fresh Hardhat node) to scan and admit tickets.
-
-Only the contract owner can mark a ticket as used.
-
-Use only disposable development accounts for this demonstration. Never import a real wallet's recovery phrase or private key into the project.
-
----
-
-## 9. Application Demonstration
-
-Follow these steps to demonstrate the complete FestPass workflow.
-
-### 1. Purchase a Ticket
-
-- Open the FestPass website.
-- Connect MetaMask.
-- Select the ticket purchase option.
-- Confirm the transaction.
-- Verify that the ticket appears under My Tickets.
-
-### 2. Generate an Entry QR Code
-
-- Navigate to My Tickets.
-- Select Generate Entry Code.
-- Sign the required message using the connected wallet.
-- Display the generated QR code.
-
-Each entry QR code expires after 30 seconds.
-
-### 3. Scan the Ticket at the Gate
-
-- Open the Gate Scanner page.
-- Connect the deployer account.
-- Allow camera access.
-- Scan the QR code displayed on the buyer's device.
-- Confirm the gate transaction.
-- Verify that entry is approved.
-
-### 4. Verify Duplicate Entry Prevention
-
-- Scan the same ticket again.
-- The scanner should reject the ticket because it has already been marked as used.
-
-### 5. Demonstrate QR Expiry
-
-- Generate a fresh QR code.
-- Wait longer than 30 seconds.
-- Attempt to scan it.
-- The expired QR code should be rejected.
-
-### 6. Demonstrate Resale
-
-- Open the resale marketplace.
-- Select an eligible ticket.
-- List it for resale.
-- Verify that the smart contract enforces the maximum resale price.
-- Use another local account to browse and purchase an available listing.
-
-For a physical camera demonstration, display the buyer's QR code on a separate device from the one running the scanner.
-
----
-
-## 10. Testing and Production Build
-
-Run the smart contract tests from the project root:
-
-```bash
-npm test
-```
-
-Compile the smart contracts:
-
-```bash
-npm run compile
-```
-
-Build the frontend:
-
-```bash
-cd frontend
-npm run build
-```
-
-The production frontend build is generated in:
-
-```text
-frontend/dist/
-```
-
----
-
-## 11. Security Considerations and Prototype Limitations
-
-FestPass is a hackathon prototype. The following limitations should be considered:
-
-- **QR Screenshot Sharing:** A QR code can be copied and presented by another person during its 30-second validity window. It is not bound to a specific device.
-- **Duplicate Entry:** The on-chain used flag prevents a ticket from being successfully admitted twice.
-- **Transaction Confirmation:** Each admission requires an on-chain transaction from the gate wallet. Network confirmation time may affect entry queues.
-- **Resale Restrictions:** The smart contract enforces the resale price cap for on-chain marketplace transactions. It cannot prevent off-chain cash deals or shared wallet access.
-- **Marketplace Scalability:** The current application discovers listings by enumerating existing tokens and reading their listing and ownership information. This is suitable for a small demonstration; a larger marketplace would benefit from an indexing service.
-- **Ticket Expiry:** NFT tickets do not automatically expire on an event date. The 30-second expiry applies to the entry QR codes only.
-
----
-
-## 12. Future Improvements
-
-Potential future enhancements include:
-
-- Deployment to a public blockchain testnet.
-- Event-specific ticket expiry.
-- Improved marketplace indexing for larger collections.
-- More advanced gate management.
-- Multiple event and organizer support.
-- Improved entry verification performance.
-
----
-
-## 13. Team Members
-
-**Project:** FestPass – Decentralized Fest Ticketing & Anti-Scalping dApp
-
-**Team:**
-- Adithyan
-- Ayush
-- Sahana Panda
-- Suhas
-
-**Hackathon:** IIT Hyderabad Blockchain Hackathon
-
----
-
-## 14. Additional Documentation
-
-- [Project Abstract](docs/abstract.md)
-- [Project Demonstration Script](docs/demo-script.md)
-
----
-
-**FestPass – Fair Tickets. Verified Ownership. Smarter Entry.**
+if they follow this completely will it work?
